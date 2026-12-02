@@ -88,10 +88,21 @@
       (ex/raise :type :validation
                 :hint (str "Unknown token" token args)))))
 
+(defn normalize-digits
+  "Replaces Persian and Arabic-Indic digits with their ASCII equivalents."
+  [value]
+  (let [to-ascii (fn [base]
+                   (fn [digit]
+                     (str (- (.charCodeAt digit 0) base))))]
+    (-> value
+        (.replace (js/RegExp. "[\u06F0-\u06F9]" "g") (to-ascii 0x06F0))
+        (.replace (js/RegExp. "[\u0660-\u0669]" "g") (to-ascii 0x0660)))))
+
 (defn expr-eval
   [expr init-value]
   (s/assert string? expr)
-  (let [result     (parser expr)
+  (let [expr       (normalize-digits expr)
+        result     (parser expr)
         init-value (or init-value 0)]
     (s/assert number? init-value)
     (if-not (insta/failure? result)

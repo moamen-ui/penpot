@@ -10,6 +10,26 @@
    [app.util.simple-math :as sm]
    [cljs.test :as t :include-macros true]))
 
+(t/deftest test-normalize-digits
+  (t/testing "Persian digits are converted to ASCII digits"
+    (t/is (= (sm/normalize-digits "۰۱۲۳۴۵۶۷۸۹") "0123456789")))
+
+  (t/testing "Arabic-Indic digits are converted to ASCII digits"
+    (t/is (= (sm/normalize-digits "٠١٢٣٤٥٦٧٨٩") "0123456789")))
+
+  (t/testing "Other characters are kept as they are"
+    (t/is (= (sm/normalize-digits "۱۲.5px") "12.5px"))))
+
+(t/deftest test-expr-eval-non-latin-digits
+  (t/testing "Persian digits are evaluated as numbers"
+    (t/is (= (sm/expr-eval "۱۰+۳" 999) 13)))
+
+  (t/testing "Arabic-Indic digits are evaluated as numbers"
+    (t/is (= (sm/expr-eval "٢٠*٢" 999) 40)))
+
+  (t/testing "Relative operations work with non-Latin digits"
+    (t/is (= (sm/expr-eval "+۵۰%" 20) 30))))
+
 (t/deftest test-parser-inst
   (t/testing "Evaluate an empty string"
     (let [result (sm/expr-eval "" 999)]
